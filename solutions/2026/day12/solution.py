@@ -1,3 +1,8 @@
+"""Advent of Code 2026, Day 12
+https://adventofcode.com/2026/day/12"""
+
+import base_solution
+
 PHONE_NUMBER = tuple[int, ...]
 
 rooms: dict[str, 'Room'] = {}
@@ -166,53 +171,36 @@ class Room:
             self._calculate_recursive_distance(tuple([self.size//2]*n) + (direction, ))
 
 
-def solve(text: str) -> int:
-    rooms.clear()
+class Solution(base_solution.BaseSolution):
 
-    for s_room in text.split('\n\n\n'):
-        name, recursive, mundane = s_room.split('\n\n')
-        rooms[name[-3]] = Room(recursive, mundane)
+    year = 2026
+    day = 12
 
-    for i in range(9):
-        for room in rooms.values():
-            room.calculate_recursive_distances(i+1)
+    @base_solution.check(19472200, 955850249147212)
+    def part_a(self, text: str) -> int:
+        rooms.clear()
 
-    best = float('infinity')
-    for start, ends in rooms['T'].distances[9].items():
-        if start[-1] != 0:
-            continue
-        for end, dist in ends.items():
-            if end[-1] != 2:
+        for s_room in text.split('\n\n\n'):
+            name, recursive, mundane = s_room.split('\n\n')
+            rooms[name[-3]] = Room(recursive, mundane)
+
+        for i in range(9):
+            for room in rooms.values():
+                room.calculate_recursive_distances(i+1)
+
+        best = float('infinity')
+        for start, ends in rooms['T'].distances[9].items():
+            if start[-1] != 0:
                 continue
-            best = min(best, dist)
-    return best-1
+            for end, dist in ends.items():
+                if end[-1] != 2:
+                    continue
+                best = min(best, dist)
+        return best-1
 
-def run(title: str, filename: str, expected: int | None) -> None:
-    with open(filename, 'r') as f:
-        text = f.read().strip()
-
-    got = solve(text)
-    if expected is not None:
-        assert got == expected, f'{title}; Got: {got}, Expected: {expected}'
-        return
-    print(f'{title}: {got}')
-
-
-def main():
-
-    run('Test A', 'test_input.txt', 19472200)
-    run('Problem A', 'input.txt', 955850249147212)
-
-
-def timed_main():
-    import time
-
-    t_start = time.perf_counter()
-    main()
-    delay = time.perf_counter() - t_start
-
-    print(f'All problems passed in {delay:.04f}s.')
+    def part_b(self, text: str) -> None:
+        return None
 
 
 if __name__ == '__main__':
-    timed_main()
+    Solution(use_test_input=True).run()

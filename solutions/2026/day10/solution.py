@@ -1,7 +1,11 @@
-import heapq
+"""Advent of Code 2026, Day 10
+https://adventofcode.com/2026/day/10"""
+
 import functools
+import heapq
 import itertools
 
+import base_solution
 
 POINT = tuple[int, int]
 STATE = tuple[int, ...]
@@ -89,27 +93,6 @@ class Maze:
 
         self.robot_ids = {self.path_ids[point] for point in self.robots}
         self.shelter_ids = {self.path_ids[point] for point in self.shelters}
-
-    def find_shelter(self, start: POINT, previous: int | None = None) -> int | None:
-        # This breaks if there are ever loops in the maze.
-        if start in self.shelters:
-            return 0
-
-        walks = []
-
-        for i, direction in enumerate(directions):
-            if (i+2)%4 == previous:
-                continue
-            point = (start[0] + direction[0], start[1] + direction[1])
-            if point not in self.paths:
-                continue
-            walk = self.find_shelter(point, i)
-            if walk is not None:
-                walks.append(walk)
-
-        if not walks:
-            return None
-        return min(walks)+1
 
     def make_transitions(self) -> None:
         for point in self.paths:
@@ -212,56 +195,31 @@ class Maze:
         return 0
 
 
-def solve(text: str, part_a: bool) -> int:
-    boards: list[Maze] = [Maze(r) for r in text.split('\n\n')]
-    total = 1
+class Solution(base_solution.BaseSolution):
 
-    if part_a:
+    year = 2026
+    day = 10
+
+    @base_solution.check((48384, 21*16*34), (31990333440, 30*24*35*66*424))
+    def solve(self, text: str) -> tuple[int, int]:
+
+        boards: list[Maze] = [Maze(r) for r in text.split('\n\n')]
+
+        total_a = 1
+        total_b = 1
+
         for board in boards:
-            board_total = 0
+            board.make_transitions()
+            board.make_solution_map()
+            steps = 0
             for robot in board.robots:
-                board_total += board.find_shelter(robot)
-            total *= board_total
-        return total
-
-    for board in boards:
-        board.make_transitions()
-        board.make_solution_map()
-        total *= board.a_star()
-    return total
-
-
-def run(title: str, filename: str, part_a: bool, expected: int | None) -> None:
-    with open(filename, 'r') as f:
-        text = f.read().strip()
-
-    got = solve(text, part_a)
-    if expected is not None:
-        assert got == expected, f'{title}; Got: {got}, Expected: {expected}'
-        return
-    print(f'{title}: {got}')
-
-
-def main():
-    test_solutions = 48384, 21*16*34
-    solutions = 31990333440, 30*24*35*66*424
-
-    run('Test A', 'test_input.txt', True, test_solutions[0])
-    run('Test B', 'test_input.txt', False, test_solutions[1])
-
-    run('Problem A', 'input.txt', True, solutions[0])
-    run('Problem B', 'input.txt', False, solutions[1])
-
-
-def timed_main():
-    import time
-
-    t_start = time.perf_counter()
-    main()
-    delay = time.perf_counter() - t_start
-
-    print(f'All problems passed in {delay:.04f}s.')
+                path_id = board.path_ids[robot]
+                steps += sum(board.required_steps[path_id])
+            total_a *= steps
+            total_b *= board.a_star()
+        return total_a, total_b
 
 
 if __name__ == '__main__':
-    timed_main()
+    Solution(True).run()
+    Solution(False).run()

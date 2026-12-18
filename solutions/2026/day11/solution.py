@@ -1,4 +1,9 @@
+"""Advent of Code 2026, Day 11
+https://adventofcode.com/2026/day/11"""
+
 import bisect
+
+import base_solution
 
 
 def run_instruction(acc: int, line: str) -> int:
@@ -140,69 +145,46 @@ class Instruction:
         return c1.glue(c2)
 
 
-def solve(text: str, part_a: bool) -> int:
-    if part_a:
+class Solution(base_solution.BaseSolution):
+
+    year = 2026
+    day = 11
+
+
+    @base_solution.check(3545, 13059428)
+    def part_a(self, text: str) -> int:
         acc = 2026
         for line in text.split('\n'):
             acc = run_instruction(acc, line)
         return acc
 
-    instructions = [Instruction.from_line(line) for line in text.split('\n')]
+    @base_solution.check(40, 142216182003510)
+    def part_b(self, text: str) -> int:
+        instructions = [Instruction.from_line(line) for line in text.split('\n')]
 
-    # We may combine adjacent unconditional instructions.
-    # This doesn't really affect the runtime all that much.
-    combine = False
-    if combine:
-        current = instructions.pop(0)
-        new_instructions = []
-        while instructions:
-            this = instructions.pop(0)
-            if not current.conditional and not this.conditional:
-                current = current.combine(this)
-                continue
+        # We may combine adjacent unconditional instructions.
+        # This doesn't really affect the runtime all that much.
+        combine = False
+        if combine:
+            current = instructions.pop(0)
+            new_instructions = []
+            while instructions:
+                this = instructions.pop(0)
+                if not current.conditional and not this.conditional:
+                    current = current.combine(this)
+                    continue
+                new_instructions.append(current)
+                current = this
             new_instructions.append(current)
-            current = this
-        new_instructions.append(current)
-        instructions = new_instructions
+            instructions = new_instructions
 
-    c = SolutionsCount.unit()
-    for instruction in instructions:
-        c = instruction.process_solutions_count(c)
+        c = SolutionsCount.unit()
+        for instruction in instructions:
+            c = instruction.process_solutions_count(c)
 
-    return c.at(2026)
-
-
-def run(title: str, filename: str, part_a: bool, expected: int | None) -> None:
-    with open(filename, 'r') as f:
-        text = f.read().strip()
-
-    got = solve(text, part_a)
-    if expected is not None:
-        assert got == expected, f'{title}; Got: {got}, Expected: {expected}'
-        return
-    print(f'{title}: {got}')
-
-
-def main():
-    test_solutions = 3545, 40
-    solutions = 13059428, 142216182003510
-
-    run('Test A', 'test_input.txt', True, test_solutions[0])
-    run('Test B', 'test_input.txt', False, test_solutions[1])
-
-    run('Problem A', 'input.txt', True, solutions[0])
-    run('Problem B', 'input.txt', False, solutions[1])
-
-
-def timed_main():
-    import time
-
-    t_start = time.perf_counter()
-    main()
-    delay = time.perf_counter() - t_start
-
-    print(f'All problems passed in {delay:.04f}s.')
+        return c.at(2026)
 
 
 if __name__ == '__main__':
-    timed_main()
+    Solution(True).run()
+    Solution(False).run()

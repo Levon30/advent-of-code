@@ -1,5 +1,10 @@
+"""Advent of Code 2026, Day 7
+https://adventofcode.com/2026/day/7"""
+
 import abc
 from collections import Counter
+import typing
+import base_solution
 
 
 class Instruction(metaclass=abc.ABCMeta):
@@ -128,65 +133,54 @@ def eliminate(waypoint: str,
         eliminate(other, instructions, waypoints, combination, offset)
 
 
-def solve(text: str, part_a) -> tuple[int, int]:
-    instructions = []
-    for line in text.split('\n'):
-        instructions.append(Instruction.from_line(line.split(' ')))
+class Solution(base_solution.BaseSolution):
 
-    target = 'SHOVEL' if part_a else 'X'
-
-    waypoints = set()
-    for instruction in instructions:
-        for waypoint in instruction.waypoints:
-            waypoints.add(waypoint)
-    # We remove all waypoints that only appear in one instruction (except for target)
-    c = Counter(waypoint for instruction in instructions for waypoint in instruction.waypoints)
-    singles = {waypoint for waypoint, n in c.items() if n == 1}
-    singles.remove(target)
-
-    for instruction in instructions[:]:
-        if instruction.waypoints.intersection(singles):
-            instructions.remove(instruction)
-
-    # Now every waypoint (except for target) appears in exactly 2 instructions.
-    waypoints = list(waypoints.difference(singles))
-    combination = [1 if waypoint == target else 0 for waypoint in waypoints]
-    offset = [0, 0]
-    eliminate(target, instructions, waypoints, combination, offset)
-
-    return offset[0], offset[1]
+    year = 2026
+    day = 7
 
 
-def run(title: str, filename: str, part_a: bool, expected: tuple[int, int] | None) -> None:
-    with open(filename, 'r') as f:
-        text = f.read().strip()
-
-    got = solve(text, part_a)
-    if expected is not None:
-        assert got == expected, f'{title}; Got: {got}, Expected: {expected}'
-        return
-    print(f'{title}: {got}')
-
-
-def main():
     test_solutions = 10185, 13797
     solutions = (14770, 18422), (10783, 16349)
 
-    run('Test A', 'test_input.txt', True, test_solutions)
+    @base_solution.check(
+        test=((10185, 13797), typing.cast(tuple[int, int], None)),
+        problem=((14770, 18422), (10783, 16349))
+    )
+    def solve(self, text: str) -> tuple[tuple[int, int], tuple[int, int] | None]:
+        instructions = []
+        for line in text.split('\n'):
+            instructions.append(Instruction.from_line(line.split(' ')))
 
-    run('Problem A', 'input.txt', True, solutions[0])
-    run('Problem B', 'input.txt', False, solutions[1])
+        shovel = self.find_target('SHOVEL', instructions[::])
+        x = None
+        if not self.use_test_input:
+            x = self.find_target('X', instructions)
+        return shovel, x
 
+    @staticmethod
+    def find_target(target: str, instructions: list[Instruction]) -> tuple[int, int]:
+        waypoints = set()
+        for instruction in instructions:
+            for waypoint in instruction.waypoints:
+                waypoints.add(waypoint)
+        # We remove all waypoints that only appear in one instruction (except for target)
+        c = Counter(waypoint for instruction in instructions for waypoint in instruction.waypoints)
+        singles = {waypoint for waypoint, n in c.items() if n == 1}
+        singles.remove(target)
 
-def timed_main():
-    import time
+        for instruction in instructions[:]:
+            if instruction.waypoints.intersection(singles):
+                instructions.remove(instruction)
 
-    t_start = time.perf_counter()
-    main()
-    delay = time.perf_counter() - t_start
+        # Now every waypoint (except for target) appears in exactly 2 instructions.
+        waypoints = list(waypoints.difference(singles))
+        combination = [1 if waypoint == target else 0 for waypoint in waypoints]
+        offset = [0, 0]
+        eliminate(target, instructions, waypoints, combination, offset)
 
-    print(f'All problems passed in {delay:.04f}s.')
+        return int(offset[0]), int(offset[1])
 
 
 if __name__ == '__main__':
-    timed_main()
+    Solution(True).run()
+    Solution(False).run()

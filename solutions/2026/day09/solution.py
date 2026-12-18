@@ -1,5 +1,11 @@
+"""Advent of Code 2026, Day 9
+https://adventofcode.com/2026/day/9"""
+
 from PIL import Image, ImageDraw
 import colorsys
+import typing
+import base_solution
+
 
 def get_colour(i: int) -> str:
     if i == 0:
@@ -56,15 +62,14 @@ def get_tile(top: bool, bottom: bool, left: bool, right: bool) -> str:
 
 
 class Board:
-    def __init__(self, text: str, skip_components: bool):
+    def __init__(self, text: str):
         self.tiles: list[list[str]] = [list(line) for line in text.split('\n')]
         self.height = len(self.tiles)
         self.width = len(self.tiles[0])
         self.build(self._get_broken_tiles())
         self.components: list[set[tuple[int, int]]] = []
         self.component_dict: dict[tuple[int, int], int] = {}
-        if not skip_components:
-            self.find_components()
+        self.find_connected_components()
 
     def get_connecting_sides(self, x: int, y: int) -> None | list[bool | None]:
         if self.tiles[y][x] != '.':
@@ -250,7 +255,7 @@ class Board:
 
         return
 
-    def find_components(self) -> None:
+    def find_connected_components(self) -> None:
         self.components = []
         found = set()
         for y, line in enumerate(self.tiles):
@@ -365,49 +370,32 @@ class Board:
         return img
 
 
-def solve(text: str, part_a: bool) -> int | tuple[int, ...]:
-    if '\n\n' in text:
-        return tuple(solve(problem, part_a) for problem in text.split('\n\n'))
+Result = tuple[int, ...]
 
-    board = Board(text, part_a)
+class Solution(base_solution.BaseSolution):
 
-    if not part_a:
-        board.complete()
+    year = 2026
+    day = 9
 
-    return board.get_total_cost()
+    @base_solution.check(
+        test=typing.cast(tuple[int, ...], ((290521, 50104, 1853455), (662985, 50104, 2663193))),
+        problem=typing.cast(tuple[int, ...], ((8072985006,), (8701547557,)))
+    )
+    def solve(self, text: str) -> tuple[Result, Result]:
+        out: list[tuple[int, int]] = []
 
+        for board_text in text.split('\n\n'):
+            board = Board(board_text)
+            a = board.get_total_cost()
+            board.complete()
+            out.append((a, board.get_total_cost()))
 
-def run(title: str, filename: str, part_a: bool, expected: int | tuple[int, ...] | None) -> None:
-    with open(filename, 'r') as f:
-        text = f.read().strip()
+        return tuple(i[0] for i in out), tuple(i[1] for i in out)
 
-    got = solve(text, part_a)
-    if expected is not None:
-        assert got == expected, f'{title}; Got: {got}, Expected: {expected}'
-        return
-    print(f'{title}: {got}')
-
-
-def main():
-    test_solutions = (290521, 50104, 1853455), (662985, 50104, 2663193)
-    solutions = 8072985006, 8701547557
-
-    run('Test A', 'test_input.txt', True, test_solutions[0])
-    run('Test B', 'test_input.txt', False, test_solutions[1])
-
-    run('Problem A', 'input.txt', True, solutions[0])
-    run('Problem B', 'input.txt', False, solutions[1])
-
-
-def timed_main():
-    import time
-
-    t_start = time.perf_counter()
-    main()
-    delay = time.perf_counter() - t_start
-
-    print(f'All problems passed in {delay:.04f}s.')
+    # test_solutions = (290521, 50104, 1853455), (662985, 50104, 2663193)
+    # solutions = 8072985006, 8701547557
 
 
 if __name__ == '__main__':
-    timed_main()
+    Solution(True).run()
+    Solution(False).run()

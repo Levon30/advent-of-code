@@ -1,31 +1,27 @@
 from pathlib import Path
-import os
 import importlib.util
 import sys
 import time
 import matplotlib.pyplot as plt
 
+sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent
 results = []
 
 for day_dir in sorted(ROOT.glob('day[0-9][0-9]')):
     day_number = day_dir.name[-2:]
-    path = day_dir / f'aoc{day_number}.py'
+    path = day_dir / f'solution.py'
 
     if not path.is_file():
         continue
 
-    os.chdir(day_dir)
-    spec = importlib.util.spec_from_file_location('.', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-
+    module = importlib.import_module(f'day{day_number}.solution')
     start = time.perf_counter()
-    module.main()
+    module.Solution().run(False)
     elapsed = (time.perf_counter() - start) * 1000
     results.append((day_number, elapsed))
 
-    print(f'Day {day_number}: {elapsed:.3f} ms')
+    # print(f'Day {day_number}: {elapsed:.3f} ms')
 
 
 results.sort(key=lambda x: x[0])
@@ -52,7 +48,6 @@ wedges, _, _ = ax.pie(
     autopct=autopct,
     startangle=90,
     counterclock=False,
-    # colors=plt.cm.Set3.colors
 )
 
 legend_labels = [
@@ -71,4 +66,5 @@ ax.legend(
 ax.set_title(f'Advent of Code Benchmark\nTotal: {total:.2f} ms')
 
 plt.tight_layout()
-plt.show()
+if total < 900:
+    plt.show()

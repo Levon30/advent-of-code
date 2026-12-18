@@ -1,0 +1,130 @@
+import argparse
+import cProfile
+import importlib
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import utils
+
+sys.path.insert(0, str(Path.cwd()))
+sys.dont_write_bytecode = True
+
+parser = argparse.ArgumentParser(prog='aoc', allow_abbrev=False)
+
+parser.add_argument('-y', '--year', nargs='?', default=str(utils.get_current_year()))
+
+parser.add_argument('-d', '--day', nargs='?', type=int, default=None,
+                    help='Defaults to the current day in the specified year, if applicable.')
+
+parser.add_argument('-t', '--test-input', action='store_true', help=(
+    'Use test_input.txt instead of input.txt.'
+))
+
+parser.add_argument('-s', '--silent', action='store_true', help=(
+    'Disables printing the solution.'
+))
+
+parser.add_argument('-p', '--profile', action='store_true', help=(
+    'Profile your solution.'
+))
+
+parser.add_argument('-m', '--make-template', action='store_true', help=(
+    'Makes a template.py and downloads the input.txt.'
+))
+
+
+def run(year: str, day: int | None,
+        test_input: bool, profile: bool, make_template: bool, silent: bool) -> None:
+
+    if len(year) == 2:
+        year = '20' + year
+    if day is None:
+        day = utils.get_current_day(int(year))
+    if day is None:
+        parser.error('No day determined!')
+
+    if not 1 <= day <= 25:
+        parser.error(f'Day {day} not in interval [1, 25]')
+    if day > 12 and int(year) > 2024:
+        parser.error(f'Day {day} not in interval [1, 12]')
+
+    day_dir = Path(f'solutions/{year}/day{day:02}')
+    if make_template:
+        day_dir.mkdir(parents=True, exist_ok=True)
+        text = utils.download_input(year, day)
+        with open(day_dir / 'input.txt', 'w') as f:
+            f.write(text)
+        test_input_dir = day_dir / 'test_input.txt'
+        test_input_dir.touch()
+
+        solutions_dir = day_dir / 'solution.py'
+        if not solutions_dir.exists():
+            with open('template.py', 'r') as template:
+                content = template.read().replace(
+                    'year = -1',
+                    f'year = {year}'
+                ).replace(
+                    'day = -1',
+                    f'day = {day}'
+                )
+            url = f'https://adventofcode.com/{year}/day/{day}'
+            doc = f'"""Advent of Code {year}, Day {day}\n{url}"""'
+            with open(solutions_dir, 'w') as solution:
+                solution.write(f'{doc}\n\n{content}')
+        return
+
+    path = f'solutions.{year}.day{day:02}.solution'
+    try:
+        solution_class = importlib.import_module(path).Solution
+    except ModuleNotFoundError:
+        print(f'No solution.py found in {day_dir}')
+        sys.exit(1)
+
+    solution = solution_class(use_test_input=test_input)
+    start = time.perf_counter()
+
+    profiler = None
+    try:
+        if profile:
+            profiler = cProfile.Profile()
+            profiler.runcall(solution.run, not silent)
+        else:
+            solution.run(not silent)
+
+    except utils.IncorrectResult as e:
+        print(e.format())
+    else:
+        delay = time.perf_counter() - start
+        print(f'All problems passed in {delay:.04f}s.')
+
+    if profile:
+        dump_profiler(profiler)
+
+
+def dump_profiler(profiler: cProfile.Profile):
+    with tempfile.NamedTemporaryFile(suffix='.prof', delete=False) as f:
+        profile_path = Path(f.name)
+
+    try:
+        profiler.dump_stats(str(profile_path))
+        proc = subprocess.Popen(["snakeviz", str(profile_path)], stdout=subprocess.DEVNULL)
+        print('Showing profiler output.')
+        try:
+            time.sleep(2)
+        finally:
+            proc.terminate()
+            proc.wait()
+    finally:
+        profile_path.unlink(missing_ok=True)
+
+
+def main():
+    args = parser.parse_args()
+    run(args.year, args.day, args.test_input, args.profile, args.make_template, args.silent)
+
+
+if __name__ == '__main__':
+    main()
