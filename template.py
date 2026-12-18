@@ -12,4 +12,4 @@ class Solution(base_solution.BaseSolution):
 
 
 if __name__ == '__main__':
-    Solution(use_test_input=True).run()
+    Solution(True).run()

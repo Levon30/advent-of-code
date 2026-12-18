@@ -84,7 +84,7 @@ def run(year: str, day: int | None,
         sys.exit(1)
 
     solution = solution_class(use_test_input=test_input)
-    start = time.perf_counter()
+    start = time.perf_counter_ns()
 
     profiler = None
     try:
@@ -97,8 +97,8 @@ def run(year: str, day: int | None,
     except utils.IncorrectResult as e:
         print(e.format())
     else:
-        delay = time.perf_counter() - start
-        print(f'All problems passed in {delay:.04f}s.')
+        delay = time.perf_counter_ns() - start
+        print(f'All problems passed in {int(delay/1_000_000)}ms.')
 
     if profile:
         dump_profiler(profiler)
