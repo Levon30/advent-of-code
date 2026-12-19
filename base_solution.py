@@ -79,7 +79,7 @@ def check[S: BaseSolution, R](
                 checks = (func.__name__[-1].upper(), expected, result),
 
             for part, e, g in checks:
-                if result is not None and e is not None and g != e:
+                if g is not None and e is not None and g != e:
                     raise utils.IncorrectResult(year=self.year, day=self.day,
                                                 expected=e, got=g, title=f'{title} {part}')
 
