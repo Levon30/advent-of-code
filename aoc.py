@@ -22,8 +22,7 @@ parser.add_argument('-y', '--year', nargs='?', default=str(utils.get_current_yea
                     help='Defaults to the current year.')
 make.add_argument('-y', '--year', nargs='?', default=str(utils.get_current_year()),
                     help='Defaults to the current year.')
-bmark.add_argument('-y', '--year', nargs='?', default=str(utils.get_current_year()),
-                   help='Defaults to the current year.')
+bmark.add_argument('year', type=str)
 
 parser.add_argument('-d', '--day', nargs='?', type=int, default=None,
                     help='Defaults to the current day in the specified year, if applicable.')
