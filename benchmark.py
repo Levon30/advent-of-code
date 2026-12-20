@@ -75,7 +75,3 @@ def benchmark(year: int):
     plt.tight_layout()
     mpl.rcParams['savefig.directory'] = str(root)
     plt.show()
-
-
-if __name__ == '__main__':
-    benchmark(2025)

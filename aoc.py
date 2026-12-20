@@ -143,7 +143,3 @@ def main():
         make_template(year, day)
     else:
         run(args.year, args.day, args.test_input, args.profile, args.silent)
-
-
-if __name__ == '__main__':
-    main()
