@@ -8,4 +8,4 @@ dependencies = ["requests", "colorama"]
 aoc = "aoc:main"
 
 [tool.setuptools]
-py-modules = ["aoc", "utils"]
+py-modules = ["aoc", "benchmark", "utils"]
