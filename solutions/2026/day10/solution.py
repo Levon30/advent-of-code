@@ -171,6 +171,10 @@ class Maze:
                 new_items = []
             else:
                 _, neg_g, state = heapq.heappop(fringe)
+
+            if all(point in shelter_ids for point in state):
+                return g_cost[state]
+
             if g_cost[state] < -neg_g:
                 # the popped state is stale
                 continue
@@ -178,9 +182,6 @@ class Maze:
             new_items = []
             for direction in range(4):
                 new_state = tuple(transitions[robot][direction] for robot in state)
-
-                if all(point in shelter_ids for point in new_state):
-                    return g_cost[state]+1
 
                 if new_state in g_cost and g_cost[state]+1 >= g_cost[new_state]:
                     continue
