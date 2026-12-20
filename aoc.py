@@ -104,7 +104,7 @@ def dump_profiler(profiler: cProfile.Profile):
 
     try:
         profiler.dump_stats(str(profile_path))
-        proc = subprocess.Popen(["snakeviz", str(profile_path)], stdout=subprocess.DEVNULL)
+        proc = subprocess.Popen(['snakeviz', str(profile_path)], stdout=subprocess.DEVNULL)
         print('Showing profiler output.')
         try:
             time.sleep(2)
