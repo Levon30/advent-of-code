@@ -3,8 +3,9 @@ https://adventofcode.com/2025/day/2"""
 
 import base_solution
 
+import bisect
 
-def find_invalid_a(a: str, b: str):
+def find_invalid(a: str, b: str):
     invalids = set()
 
     sep = len(a) // 2
@@ -19,22 +20,21 @@ def find_invalid_a(a: str, b: str):
     return invalids
 
 
-def is_invalid_b(num: str):
-    length = len(num)
-    last = num[-1]
-    for i, char in enumerate(num[:length//2]):
-        if char != last:
-            continue
-        if length % (i+1):
-            continue
-        repeat = num[:i+1]
-        if num == repeat * (length // (i+1)):
-            return True
-    return False
+class Ranges:
+    def __init__(self):
+        self.lower: list[int] = []
+        self.higher: list[int] = []
 
+    def add_range(self, a: int, b: int) -> None:
+        k = bisect.bisect_right(self.lower, a)
+        self.lower.insert(k, a)
+        self.higher.insert(k, b)
 
-def find_invalid_b(a: int, b: int):
-    return [num for num in range(a, b+1) if is_invalid_b(str(num))]
+    def __contains__(self, item) -> bool:
+        k = bisect.bisect_right(self.lower, item)
+        if k == 0:
+            return False
+        return item <= self.higher[k-1]
 
 
 class Solution(base_solution.BaseSolution):
@@ -57,17 +57,31 @@ class Solution(base_solution.BaseSolution):
             if len(a) % 2 == 1:
                 continue
 
-            total += sum(find_invalid_a(a, b))
+            total += sum(find_invalid(a, b))
         return total
 
     @base_solution.check(4174379265, 34284458938)
     def part_b(self, text: str) -> int:
-        total = 0
+        ranges = Ranges()
         for line in text.split(','):
             a, b = line.split('-')
-            inv = find_invalid_b(int(a), int(b))
-            # print(inv)
-            total += sum(inv)
+            ranges.add_range(int(a), int(b))
+
+        digits = len(str(ranges.higher[-1]))
+        total = 0
+        invalids = set()
+        for i in range(1, 10**(digits//2)):
+            segment = str(i)
+            segment_len = len(segment)
+            for k in range(2, digits//segment_len + 1):
+                num = segment * k
+                inum = int(num)
+                if inum in invalids:
+                    continue
+                if inum in ranges:
+                    total += inum
+                    invalids.add(inum)
+
         return total
 
 
