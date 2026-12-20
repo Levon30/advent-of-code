@@ -2,8 +2,9 @@
 https://adventofcode.com/2026/day/7"""
 
 import abc
-from collections import Counter
 import typing
+from collections import Counter
+
 import base_solution
 
 

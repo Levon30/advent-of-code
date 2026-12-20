@@ -3,9 +3,10 @@ https://adventofcode.com/2026/day/12"""
 
 import base_solution
 
-PHONE_NUMBER = tuple[int, ...]
 
+PHONE_NUMBER = tuple[int, ...]
 rooms: dict[str, 'Room'] = {}
+
 
 class Room:
     """This class describes every recursive step of a room.

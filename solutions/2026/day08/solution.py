@@ -4,7 +4,6 @@ https://adventofcode.com/2026/day/8"""
 import math
 
 import base_solution
-from base_solution import RESULT
 
 
 def pass_password(previous: str, i: int) -> str:

@@ -1,9 +1,11 @@
 """Advent of Code 2026, Day 9
 https://adventofcode.com/2026/day/9"""
 
-from PIL import Image, ImageDraw
 import colorsys
 import typing
+
+from PIL import Image, ImageDraw
+
 import base_solution
 
 
